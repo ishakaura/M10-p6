@@ -1,99 +1,62 @@
-"""
-Recursion Time Complexity
----------------------------------------
-Recursive function ki time complexity depend karti hai:
-  1. Function kitni baar khud ko call karta hai (kitne recursive calls)
-  2. Har call mein input kitna chota hota hai
 
-Yahan 3 examples hain jo alag-alag complexity dikhate hain:
+import pyttsx3
+import speech_recognition as sr
+import datetime
+import webbrowser
 
-  Example 1: Factorial          -> O(n)        [Linear Recursion]
-  Example 2: Fibonacci (naive)  -> O(2^n)       [Exponential Recursion]
-  Example 3: Binary Search      -> O(log n)     [Divide and Conquer]
-"""
+# Initialize Jarvis
+engine = pyttsx3.init()
 
-import time
+def speak(text):
+    print("Jarvis:", text)
+    engine.say(text)
+    engine.runAndWait()
 
+def listen():
+    recognizer = sr.Recognizer()
 
-# ---------------------------------------------------------
-# Example 1: Factorial -> O(n)
-# ---------------------------------------------------------
-# Har call mein n, (n-1) hota hai. Total n calls hoti hain -> O(n)
-def factorial(n):
-    if n <= 1:                      # base case
-        return 1
-    return n * factorial(n - 1)     # 1 recursive call, problem size 1 kam hoti hai
+    with sr.Microphone() as source:
+        print("Listening...")
+        recognizer.adjust_for_ambient_noise(source)
+        audio = recognizer.listen(source)
 
+    try:
+        command = recognizer.recognize_google(audio)
+        print("You:", command)
+        return command.lower()
 
-# ---------------------------------------------------------
-# Example 2: Fibonacci (Naive/Simple) -> O(2^n)
-# ---------------------------------------------------------
-# Har call 2 nayi calls banati hai -> tree exponentially badhta hai
-def fibonacci_naive(n):
-    if n <= 1:                      # base case
-        return n
-    return fibonacci_naive(n - 1) + fibonacci_naive(n - 2)   # 2 recursive calls
+    except:
+        speak("Sorry, I did not understand.")
+        return ""
 
+# Welcome message
+speak("Hello! I am Jarvis. How can I help you?")
 
-# ---------------------------------------------------------
-# Example 3: Binary Search (Recursive) -> O(log n)
-# ---------------------------------------------------------
-# Har call mein problem size AADHA ho jata hai -> O(log n)
-def binary_search_recursive(arr, target, low=0, high=None):
-    if high is None:
-        high = len(arr) - 1
+while True:
+    command = listen()
 
-    if low > high:                  # base case: nahi mila
-        return -1
+    if "hello" in command:
+        speak("Hello! Nice to meet you.")
 
-    mid = (low + high) // 2
+    elif "time" in command:
+        time = datetime.datetime.now().strftime("%I:%M %p")
+        speak("The time is " + time)
 
-    if arr[mid] == target:
-        return mid
-    elif arr[mid] < target:
-        return binary_search_recursive(arr, target, mid + 1, high)   # aadha part
-    else:
-        return binary_search_recursive(arr, target, low, mid - 1)    # aadha part
+    elif "date" in command:
+        date = datetime.datetime.now().strftime("%d %B %Y")
+        speak("Today's date is " + date)
 
+    elif "google" in command:
+        speak("Opening Google")
+        webbrowser.open("https://www.google.com")
 
-# ---------------------------------------------------------
-# Demo: Time compare karte hain teeno recursion types ka
-# ---------------------------------------------------------
-if __name__ == "__main__":
+    elif "youtube" in command:
+        speak("Opening YouTube")
+        webbrowser.open("https://www.youtube.com")
 
-    # --- O(n) Factorial ---
-    print("=" * 55)
-    print("Example 1: Factorial -> O(n) Linear Recursion")
-    print("=" * 55)
-    for n in [5, 10, 15, 20]:
-        start = time.perf_counter()
-        result = factorial(n)
-        end = time.perf_counter()
-        print(f"n={n:<5} factorial={result:<25} time={end-start:.8f}s")
+    elif "stop" in command or "exit" in command:
+        speak("Goodbye! Have a nice day.")
+        break
 
-    # --- O(2^n) Fibonacci ---
-    print("\n" + "=" * 55)
-    print("Example 2: Fibonacci (naive) -> O(2^n) Exponential Recursion")
-    print("=" * 55)
-    for n in [10, 20, 25, 30]:
-        start = time.perf_counter()
-        result = fibonacci_naive(n)
-        end = time.perf_counter()
-        print(f"n={n:<5} fibonacci={result:<15} time={end-start:.6f}s")
-    print("\nDekho -> n thoda sa badhne par bhi (25->30) time BAHUT zyada badh gaya.")
-    print("Yehi O(2^n) exponential growth hai (O(n) aur O(n^2) se kahin zyada slow).")
-
-    # --- O(log n) Binary Search ---
-    print("\n" + "=" * 55)
-    print("Example 3: Binary Search -> O(log n) Divide and Conquer")
-    print("=" * 55)
-    for size in [1000, 100000, 10000000]:
-        arr = list(range(size))
-        target = size - 1     # worst case: last element dhoondhna
-
-        start = time.perf_counter()
-        result = binary_search_recursive(arr, target)
-        end = time.perf_counter()
-        print(f"size={size:<12} found_at_index={result:<12} time={end-start:.8f}s")
-    print("\nDekho -> size 1000 se 1 crore (10,000x) badha, par time barely badha.")
-    print("Yehi O(log n) hai -> bahut fast, kyunki har step mein aadha data discard hota hai.")
+    elif command:
+        speak("Sorry, I don't know that command.")
